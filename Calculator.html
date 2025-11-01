@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculator</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f0f0f0;
+            margin: 0;
+        }
+
+        .calculator-window {
+            width: 320px;
+            border: 1px solid #aaa;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            background-color: #D6E9F2; /* Light blue/gray window background */
+            overflow: hidden;
+            border: 3px solid #9BCC5C; /* The green border */
+        }
+
+        .title-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 5px 8px;
+            background: linear-gradient(to bottom, #FFFFFF, #E5E5E5);
+            border-bottom: 1px solid #ccc;
+        }
+
+        .title-bar-text {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .title-bar-controls {
+            display: flex;
+        }
+
+        .title-bar-btn {
+            width: 20px;
+            height: 20px;
+            margin-left: 3px;
+            border: 1px solid #aaa;
+            font-size: 10px;
+            font-weight: bold;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #E0E0E0;
+        }
+        
+        .close-btn {
+            background-color: #E81123;
+            color: white;
+            border-color: #E81123;
+        }
+
+        .menu-bar {
+            background-color: #F0F0F0;
+            padding: 4px 8px;
+            font-size: 14px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .menu-bar span {
+            margin-right: 15px;
+        }
+
+        .calculator-body {
+            padding: 15px;
+        }
+
+        .display {
+            width: 100%;
+            height: 50px;
+            background-color: #F3F3F3;
+            border: 1px solid #888;
+            border-radius: 4px;
+            box-sizing: border-box; /* Ensures padding doesn't affect width */
+            text-align: right;
+            font-size: 30px;
+            padding: 5px 10px;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+
+        .button-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+        }
+        
+        .button-grid-main {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(4, 1fr);
+            gap: 8px;
+            grid-area: main;
+        }
+        
+        .button-grid-right {
+            display: grid;
+            grid-template-rows: repeat(4, 1fr);
+            gap: 8px;
+            grid-area: right;
+        }
+
+        .button-grid-top {
+            display: grid;
+            grid-template-columns: 1fr repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        
+        .button-grid-bottom {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .calc-btn {
+            height: 40px;
+            font-size: 16px;
+            border: 1px solid #aaa;
+            border-radius: 4px;
+            background-color: #F0F0F0;
+            cursor: pointer;
+            box-shadow: 0 2px 2px rgba(0,0,0,0.1);
+        }
+
+        .calc-btn:active {
+            background-color: #d0d0d0;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.2);
+        }
+
+        /* Special button colors */
+        .btn-op { background-color: #EAEAEA; }
+        .btn-num { background-color: #FAFAFA; font-weight: bold; }
+        .btn-clear { background-color: #FCE8E6; }
+        .btn-equals { background-color: #E0EBF5; height: 88px; grid-row: span 2; }
+        .btn-zero { grid-column: span 2; }
+        
+        /* Layout from image */
+        .grid-container {
+            display: grid;
+            grid-template-areas:
+                "top top top top top"
+                "main main main main right"
+                "bottom bottom bottom bottom right";
+            gap: 8px;
+        }
+        
+        .grid-top { grid-area: top; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+        .grid-main { grid-area: main; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        .grid-right { grid-area: right; display: grid; grid-template-rows: repeat(4, 1fr); gap: 8px; }
+        .grid-bottom { grid-area: bottom; display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; }
+        
+        #btn-equals { height: auto; grid-row: span 2; }
+        #btn-zero { grid-column: span 2; }
+
+    </style>
+</head>
+<body>
+
+    <div class="calculator-window">
+        <div class="title-bar">
+            <span class="title-bar-text">Calculator</span>
+            <div class="title-bar-controls">
+                <div class="title-bar-btn">_</div>
+                <div class="title-bar-btn">□</div>
+                <div class="title-bar-btn close-btn">X</div>
+            </div>
+        </div>
+        <div class="menu-bar">
+            <span><u>V</u>iew</span>
+            <span><u>E</u>dit</span>
+            <span><u>H</u>elp</span>
+        </div>
+        <div class="calculator-body">
+            <div class="display" id="display">0</div>
+            
+            <div class="grid-container">
+                <div class="grid-top">
+                    <button class="calc-btn btn-op" id="btn-mc">MC</button>
+                    <button class="calc-btn btn-op" id="btn-mr">MR</button>
+                    <button class="calc-btn btn-op" id="btn-ms">MS</button>
+                    <button class="calc-btn btn-op" id="btn-mplus">M+</button>
+                    <button class="calc-btn btn-op" id="btn-mminus">M-</button>
+                </div>
+                
+                <div class="grid-main">
+                    <button class="calc-btn btn-op" id="btn-backspace">←</button>
+                    <button class="calc-btn btn-op" id="btn-ce">CE</button>
+                    <button class="calc-btn btn-op" id="btn-c">C</button>
+                    <button class="calc-btn btn-op" id="btn-negate">±</button>
+                    
+                    <button class="calc-btn btn-num">7</button>
+                    <button class="calc-btn btn-num">8</button>
+                    <button class="calc-btn btn-num">9</button>
+                    <button class="calc-btn btn-op" id="btn-divide">/</button>
+
+                    <button class="calc-btn btn-num">4</button>
+                    <button class="calc-btn btn-num">5</button>
+                    <button class="calc-btn btn-num">6</button>
+                    <button class="calc-btn btn-op" id="btn-multiply">*</button>
+                    
+                    <button class="calc-btn btn-num">1</button>
+                    <button class="calc-btn btn-num">2</button>
+                    <button class="calc-btn btn-num">3</button>
+                    <button class="calc-btn btn-op" id="btn-subtract">-</button>
+                </div>
+                
+                <div class="grid-right">
+                    <button class="calc-btn btn-op" id="btn-sqrt">√</button>
+                    <button class="calc-btn btn-op" id="btn-percent">%</button>
+                    <button class="calc-btn btn-op" id="btn-reciprocal">1/x</button>
+                    <button class="calc-btn btn-equals" id="btn-equals">=</button>
+                </div>
+                
+                <div class="grid-bottom">
+                    <button class="calc-btn btn-num" id="btn-zero">0</button>
+                    <button class="calc-btn btn-num" id="btn-decimal">.</button>
+                    <button class="calc-btn btn-op" id="btn-add">+</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const display = document.getElementById('display');
+            let currentInput = '0';
+            let previousInput = '';
+            let operator = null;
+            let memory = 0;
+            let resetDisplay = false;
+
+            function updateDisplay() {
+                display.textContent = currentInput;
+            }
+
+            function handleNumberClick(number) {
+                if (currentInput === '0' || resetDisplay) {
+                    currentInput = number;
+                    resetDisplay = false;
+                } else {
+                    if (currentInput.length < 16) { // Limit display length
+                        currentInput += number;
+                    }
+                }
+                updateDisplay();
+            }
+
+            function handleOperatorClick(op) {
+                if (operator !== null && !resetDisplay) {
+                    calculate();
+                }
+                previousInput = currentInput;
+                operator = op;
+                resetDisplay = true;
+            }
+
+            function calculate() {
+                if (operator === null || resetDisplay) return;
+
+                const prev = parseFloat(previousInput);
+                const current = parseFloat(currentInput);
+
+                if (isNaN(prev) || isNaN(current)) return;
+
+                let result;
+                switch (operator) {
+                    case '+': result = prev + current; break;
+                    case '-': result = prev - current; break;
+                    case '*': result = prev * current; break;
+                    case '/': 
+                        if (current === 0) {
+                            currentInput = "Cannot divide by zero";
+                            updateDisplay();
+                            resetCalculator();
+                            return;
+                        }
+                        result = prev / current; 
+                        break;
+                    default: return;
+                }
+
+                currentInput = String(result);
+                operator = null;
+                previousInput = '';
+                updateDisplay();
+            }
+
+            function resetCalculator() {
+                currentInput = '0';
+                previousInput = '';
+                operator = null;
+                resetDisplay = false;
+            }
+
+            // --- Event Listeners ---
+
+            document.querySelector('.grid-container').addEventListener('click', (event) => {
+                if (!event.target.matches('.calc-btn')) return;
+
+                const button = event.target;
+                const action = button.id;
+                const content = button.textContent;
+
+                // Number buttons
+                if (button.classList.contains('btn-num') && action !== 'btn-decimal') {
+                    handleNumberClick(content);
+                }
+                
+                // Decimal button
+                if (action === 'btn-decimal') {
+                    if (resetDisplay) {
+                        currentInput = '0.';
+                        resetDisplay = false;
+                    } else if (!currentInput.includes('.')) {
+                        currentInput += '.';
+                    }
+                    updateDisplay();
+                }
+
+                // Operator buttons
+                if (action === 'btn-add' || action === 'btn-subtract' || action === 'btn-multiply' || action === 'btn-divide') {
+                    handleOperatorClick(content);
+                }
+
+                // Equals button
+                if (action === 'btn-equals') {
+                    calculate();
+                    resetDisplay = true;
+                }
+                
+                // Clear buttons
+                if (action === 'btn-c') {
+                    resetCalculator();
+                    updateDisplay();
+                }
+
+                if (action === 'btn-ce') {
+                    currentInput = '0';
+                    resetDisplay = true;
+                    updateDisplay();
+                }
+
+                // Backspace
+                if (action === 'btn-backspace') {
+                    if (currentInput.length > 1) {
+                        currentInput = currentInput.slice(0, -1);
+                    } else {
+                        currentInput = '0';
+                    }
+                    updateDisplay();
+                }
+
+                // Negate
+                if (action === 'btn-negate') {
+                    currentInput = String(parseFloat(currentInput) * -1);
+                    updateDisplay();
+                }
+                
+                // --- Unary Operations ---
+                
+                // Square Root
+                if (action === 'btn-sqrt') {
+                    currentInput = String(Math.sqrt(parseFloat(currentInput)));
+                    updateDisplay();
+                    resetDisplay = true;
+                }
+
+                // Percent
+                if (action === 'btn-percent') {
+                    if (operator !== null) {
+                        // Calculate percentage of the previous input
+                        currentInput = String(parseFloat(previousInput) * (parseFloat(currentInput) / 100));
+                    } else {
+                        // Just clear
+                        currentInput = '0';
+                    }
+                    updateDisplay();
+                }
+
+                // Reciprocal (1/x)
+                if (action === 'btn-reciprocal') {
+                    const currentVal = parseFloat(currentInput);
+                    if (currentVal === 0) {
+                        currentInput = "Cannot divide by zero";
+                        updateDisplay();
+                        resetCalculator();
+                        return;
+                    }
+                    currentInput = String(1 / currentVal);
+                    updateDisplay();
+                    resetDisplay = true;
+                }
+                
+                // --- Memory Functions ---
+                
+                if (action === 'btn-mc') {
+                    memory = 0;
+                }
+                
+                if (action === 'btn-mr') {
+                    currentInput = String(memory);
+                    updateDisplay();
+                    resetDisplay = true;
+                }
+
+                if (action === 'btn-ms') {
+                    memory = parseFloat(currentInput);
+                    resetDisplay = true;
+                }
+
+                if (action === 'btn-mplus') {
+                    memory += parseFloat(currentInput);
+                    resetDisplay = true;
+                }
+                
+                if (action === 'btn-mminus') {
+                    memory -= parseFloat(currentInput);
+                    resetDisplay = true;
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>
